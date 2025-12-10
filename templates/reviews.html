@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-4 shadow-lg p-3 rounded">
+  {% if status == 'error' %}
+  <h3 class="text-secondary mb-3">Error retrieving event. Please try again later.</h3>
+  {% else %}
+  <div class="row h-100 gx-3">
+      <div class="col-3 justify-content-center h-100 d-flex">
+          <img class="rounded img-fluid" src="{{ event.src }}" />
+      </div>
+      <div class="col-6 d-flex flex-column">
+          <h2>{{ event.name }}</h2>
+          <div class="mt-auto">
+              <h3 class="text-secondary">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-geo-alt" viewBox="0 0 16 16">
+                      <path
+                          d="M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A32 32 0 0 1 8 14.58a32 32 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10"
+                      />
+                      <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6" />
+                  </svg>
+                  {{ event.venueName }}
+              </h3>
+              <h6 class="text-secondary">{{ event.venueAddress }}</h6>
+              <h6 class="text-secondary">{{ event.venueCity }}, {{ event.venueState }}</h6>
+          </div>
+      </div>
+      <div class="col-3 text-end d-flex flex-column">
+          <h3>{{ event.date }}</h3>
+          <h5>{{ event.time }}</h5>
+          <div>
+            <a class="btn btn-outline-secondary" href="javascript:history.back()">
+              Back
+            </a>
+          </div>
+          <div class="mt-auto">
+            <a class="btn btn-outline-primary" href="{{ event.url }}" target="_blank" rel="noopener noreferrer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-ticket" viewBox="0 0 16 16">
+                <path
+                  d="M0 4.5A1.5 1.5 0 0 1 1.5 3h13A1.5 1.5 0 0 1 16 4.5V6a.5.5 0 0 1-.5.5 1.5 1.5 0 0 0 0 3 .5.5 0 0 1 .5.5v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5V10a.5.5 0 0 1 .5-.5 1.5 1.5 0 1 0 0-3A.5.5 0 0 1 0 6zM1.5 4a.5.5 0 0 0-.5.5v1.05a2.5 2.5 0 0 1 0 4.9v1.05a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-1.05a2.5 2.5 0 0 1 0-4.9V4.5a.5.5 0 0 0-.5-.5z"
+                />
+              </svg>
+              Buy Tickets
+            </a>
+          </div>
+      </div>
+      <hr class="mt-4"/>
+      <h3>Reviews</h3>
+      {% if username %}
+      <form method="POST" action="/reviews/submit/{{ event.id }}/">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="review" class="form-label">Write a Review</label>
+          <textarea id="review" name="review" class="form-control" rows="3" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Submit Review</button>
+      </form>
+      {% else %}
+      <p>Please <a href="/login/">login</a> to write a review.</p>
+      {% endif %}
+      <div class="mt-4">
+        {% for review in reviews %}
+        <div class="border p-3 mb-3" id="review_{{ review.review_id }}">
+          {% if edit_review_id and review.review_id == edit_review_id %}
+          <form method="POST" action="/reviews/{{ event.id }}/edit/{{ review.review_id }}/">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="edit_review_{{ review.review_id }}" class="form-label">Edit Your Review</label>
+              <textarea id="edit_review_{{ review.review_id }}" name="review" class="form-control" rows="3" required>{{ review.comment }}</textarea>
+            </div>
+            <input type="hidden" name="review_id" value="{{ review.review_id }}" />
+            <button class="btn btn-primary" type="submit">Update Review</button>
+          </form>
+          {% else %}
+          <div class="d-flex justify-content-between align-items-center">
+            <p class="mb-1"><strong>{{ review.username }} said: </strong></p>
+            <p>{{ review.created_at }}</p>
+          </div>
+          <p>{{ review.comment }}</p>
+          {% if review.username == username %}
+          <a href="/reviews/{{ event.id }}/edit/{{ review.review_id }}/#review_{{ review.review_id }}" class="btn btn-sm btn-outline-secondary me-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+              <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+              <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+            </svg>
+            Edit
+          </a>
+          <a href="/reviews/delete/{{ review.review_id }}/" class="btn btn-sm btn-outline-danger">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+              <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+            </svg>
+            Delete</a>
+          {% endif %}
+          {% endif %}
+        </div>
+        {% empty %}
+        <p>No reviews yet. Be the first to write one!</p>
+        {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

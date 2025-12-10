@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ticketmaster API</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  </head>
+  <body>
+    <div class="text-body bg-body py-3" data-bs-theme="dark">
+        <div class="container" data-bs-theme="dark">
+          <div class="form-check form-switch position-absolute top-0 start-0 m-3">
+            <input class="form-check-input" type="checkbox" id="dark-mode-toggle">
+            <label class="form-check-label" for="dark-mode-toggle">Dark Mode</label>
+          </div>
+          <div class="position-absolute top-0 end-0 m-3">
+            {% if logging_in %}
+            <a href="/" class="btn btn-outline-light">
+                Back
+            </a>
+            {% elif username %}
+            <span class="text-light me-2">Welcome, {{ username }}</span>
+            <a href="/logout/" class="btn btn-outline-light">
+              Logout
+            </a>
+            {% else %}
+            <a href="/login/" class="btn btn-outline-light">
+              Login
+            </a>
+            <a href="/register/" class="btn btn-outline-light">
+              Register
+            </a>
+            {% endif %}
+          </div>
+          
+          <h1 class="text-center display-3">Ticketmaster</h1>
+          <h2 class="text-center">Quickly find tickets around you</h2>
+          <form id="search-form" class="my-4" method="GET" action="{% url 'search' %}">
+            <div class="input-group">
+              <input type="text" id="genre-input" name="genre" class="form-control" list="genre-list" placeholder="Type to search for genre" required />
+              <datalist id="genre-list">
+                <option value="Music"></option>
+                <option value="Sports"></option>
+                <option value="Theater"></option>
+                <option value="Family"></option>
+                <option value="Arts & Theater"></option>
+                <option value="Concerts"></option>
+                <option value="Comedy"></option>
+                <option value="Dance"></option>
+              </datalist>
+              <input type="text" id="city-input" name='city' class="form-control" placeholder="Enter a city (e.g., 'New York')" required />
+              <button class="btn btn-primary" type="submit">SEARCH</button>
+            </div>
+          </form>
+        </div>
+    </div>
+    </hr>
+    {% block content %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        let dark = false;
+        console.log("Dark mode script loaded.");
+        $(document).ready(function() {
+            // Check for saved preference
+            if (localStorage.getItem('darkMode') === 'true') {
+                dark = true;
+                toggle(dark);
+            }
+
+            $('#dark-mode-toggle').prop('checked', dark); // Updated selector to match base.html
+
+            $('#dark-mode-toggle').click(function() { // Updated selector to match base.html
+                dark = !dark;
+                toggle(dark);
+                // Save preference
+                localStorage.setItem('darkMode', dark);
+            });
+        });
+
+        const toggle = (d) => {
+            if (d) {
+                $('body').addClass('bg-dark text-white');
+            }
+            else $('body').removeClass('bg-dark text-white');
+        }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% if status == 'error' %}
+<div class="container my-4 p-3 shadow-lg rounded">
+    <h3 class="text-secondary mb-3">Error retrieving events. Please try again later.</h3>
+</div>
+{% elif status == 'success' %}
+<div class="container my-4 p-3 shadow-lg rounded">
+    {% if event|length == 0 %}
+    <h3 class="text-secondary mb-3">No events found. Please try a different search.</h3>
+    {% else %}
+    <h3 class="text-secondary mb-3">{{ event|length }} events found</h3>
+    {% endif %}
+  <div class="row g-3">
+    {% for evt in event %}
+    <div class="col-12">
+      <div class="container shadow-lg p-3 rounded" style="height: 240px">
+        <div class="row h-100 gx-3">
+          <div class="col-3 justify-content-center h-100 d-flex">
+            <img class="rounded img-fluid" src="{{ evt.src }}" alt="Event Image" />
+          </div>
+          <div class="col-6 d-flex flex-column">
+            <h2>{{ evt.name }}</h2>
+            <div class="mt-auto">
+              <h3 class="text-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-geo-alt" viewBox="0 0 16 16">
+                    <path d="M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A32 32 0 0 1 8 14.58a32 32 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10" />
+                    <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6" />
+                </svg>
+                {{ evt.venueName }}
+              </h3>
+              <h6 class="text-secondary">{{ evt.venueAddress }}</h6>
+              <h6 class="text-secondary">{{ evt.venueCity }}, {{ evt.venueState }}</h6>
+            </div>
+          </div>
+          <div class="col-3 text-end d-flex flex-column">
+            <h3>{{ evt.date }}</h3>
+            <h5>{{ evt.time }}</h5>
+            <div>
+              <a class="btn btn-outline-secondary" href="/reviews/{{ evt.id }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chat-left-text" viewBox="0 0 16 16">
+                  <path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4.414A2 2 0 0 0 3 11.586l-2 2V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12.793a.5.5 0 0 0 .854.353l2.853-2.853A1 1 0 0 1 4.414 12H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+                  <path d="M3 3.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5M3 6a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 6m0 2.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
+                </svg>
+                Reviews
+              </a>
+            </div>
+            <div class="mt-auto">
+              <a class="btn btn-outline-primary" href="{{ evt.url }}" target="_blank" rel="noopener noreferrer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-ticket" viewBox="0 0 16 16">
+                    <path d="M0 4.5A1.5 1.5 0 0 1 1.5 3h13A1.5 1.5 0 0 1 16 4.5V6a.5.5 0 0 1-.5.5 1.5 1.5 0 0 0 0 3 .5.5 0 0 1 .5.5v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5V10a.5.5 0 0 1 .5-.5 1.5 1.5 0 1 0 0-3A.5.5 0 0 1 0 6zM1.5 4a.5.5 0 0 0-.5.5v1.05a2.5 2.5 0 0 1 0 4.9v1.05a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-1.05a2.5 2.5 0 0 1 0-4.9V4.5a.5.5 0 0 0-.5-.5z" />
+                </svg>
+                Buy Tickets
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
